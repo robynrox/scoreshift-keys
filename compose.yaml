@@ -1,0 +1,42 @@
+services:
+  scoreshift:
+    build:
+      context: .
+    image: scoreshift:dev
+    init: true
+    working_dir: /work
+    environment:
+      PYTHONPATH: /work/src
+      SOURCE_DATE_EPOCH: "1700000000"
+      TZ: UTC
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      SCORESHIFT_SOURCE: /data/source/OpenHymnal2026.11-abc
+      SCORESHIFT_BUILD: /work/build
+      SCORESHIFT_VENDOR: /work/vendor
+      SCORESHIFT_WEB: /work/web
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      SCORESHIFT_IMAGE_ID: ${IMAGE_ID:-unknown}
+    volumes:
+      - ./src:/work/src:ro
+      - ./tests:/work/tests:ro
+      - ./vendor:/work/vendor:ro
+      - ./web:/work/web:ro
+      - ./LICENSE:/work/LICENSE:ro
+      - ./LICENSE-CC0:/work/LICENSE-CC0:ro
+      - ./LICENSE-CC-BY-SA:/work/LICENSE-CC-BY-SA:ro
+      - ./docs:/work/docs:ro
+      - "./Copyright-free Music:/data/source:ro"
+      - ./build:/work/build
+    command: ["python3", "-m", "scoreshift", "--help"]
+
+  app:
+    image: scoreshift:dev
+    init: true
+    working_dir: /work/build/library
+    command: ["python3", "-m", "http.server", "8000", "--bind", "0.0.0.0"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./build:/work/build
+    restart: "no"

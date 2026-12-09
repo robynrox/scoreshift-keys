@@ -1,0 +1,15 @@
+.DS_Store
+**/.DS_Store
+build/
+site/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+.venv/
+.env
+Copyright-free Music/OpenHymnal2026.11-midi/

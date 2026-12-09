@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScoreShift Keys</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="selection-view" class="view selection-view">
+    <header class="selection-header">
+      <h1>ScoreShift Keys</h1>
+      <p>Keyboard sight-reading in every key. Look as long as you like, then play it once.</p>
+    </header>
+
+    <div class="selection-content">
+      <div class="circle-panel">
+        <h2>Choose a key</h2>
+        <div id="circle" class="circle" role="group" aria-label="Circle of fifths"></div>
+        <p id="key-caption" class="key-caption">C major</p>
+      </div>
+      <div class="start-panel">
+        <p class="selection-note">A random piece in this key.</p>
+        <label class="difficulty-control">Group by
+          <select id="group-filter">
+            <option value="rhythm">Rhythm level</option>
+            <option value="score">Overall difficulty</option>
+          </select>
+        </label>
+        <label class="difficulty-control">Difficulty
+          <select id="difficulty-filter">
+            <option value="all">Any</option>
+          </select>
+        </label>
+        <button id="start" class="primary large" type="button">Start</button>
+        <p id="selection-status" class="status" role="status"></p>
+      </div>
+    </div>
+
+    <footer class="selection-footer">
+      Music: <a href="https://openhymnal.org/">Open Hymnal Project</a> (public domain) ·
+      <a href="credits.html">Credits &amp; licences</a>
+    </footer>
+  </section>
+
+  <section id="practice-view" class="view practice-view" hidden>
+    <div class="practice-toolbar">
+      <button id="menu" class="tool" type="button">Menu</button>
+      <span id="practice-meta" class="practice-meta"></span>
+      <div class="practice-actions">
+        <button id="info" class="tool" type="button">Info</button>
+        <button id="next" class="tool next-tool" type="button">Next</button>
+      </div>
+    </div>
+    <div class="practice-score">
+      <div id="score-pages" class="score-pages"></div>
+      <p id="score-loading" class="empty" hidden>Loading score…</p>
+      <div id="practice-empty" class="empty" hidden></div>
+      <p id="toast" class="toast" hidden></p>
+    </div>
+  </section>
+
+  <div id="info-overlay" class="overlay" hidden>
+    <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <button id="info-close" class="close" type="button" aria-label="Close">×</button>
+      <h2 id="info-title"></h2>
+      <p id="info-details" class="info-details"></p>
+      <p class="info-hint">Tempo marking is a suggestion. No timer, no checker. Listen is a simple synth preview.</p>
+      <div class="info-links">
+        <a id="info-pdf" class="primary link-primary" href="#" target="_blank" rel="noopener">Open PDF</a>
+        <a id="info-source" class="secondary link-primary" href="#" target="_blank" rel="noopener" title="Open the original Open Hymnal score, including title and lyrics" hidden>Open Hymnal</a>
+        <button id="info-play" class="secondary link-primary" type="button" hidden>Listen</button>
+        <a id="info-midi" class="secondary link-primary" href="#" title="Download the MIDI file" hidden>MIDI</a>
+      </div>
+      <p id="info-audio-status" class="info-hint" hidden></p>
+    </div>
+  </div>
+</main>
+
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
