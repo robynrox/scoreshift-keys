@@ -94,8 +94,12 @@ function buildCircle() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "key";
-    button.textContent = key;
+    button.textContent = keyLabel(key);
     button.dataset.key = key;
+    button.setAttribute(
+      "aria-label",
+      `${key.replace(/b$/, " flat").replace(/#$/, " sharp")} major`,
+    );
     button.style.left = `${50 + 42 * Math.cos(angle)}%`;
     button.style.top = `${50 + 42 * Math.sin(angle)}%`;
     button.addEventListener("click", () => selectKey(key));
@@ -108,7 +112,7 @@ function selectKey(key) {
   for (const button of document.querySelectorAll(".key")) {
     button.classList.toggle("selected", button.dataset.key === key);
   }
-  el("key-caption").textContent = `${key} major`;
+  el("key-caption").textContent = `${keyLabel(key)} major`;
   updateSelectionStatus();
   persist();
 }
@@ -176,6 +180,10 @@ async function verovioToolkit() {
     state.toolkitPromise = createVerovioModule().then((module) => new VerovioToolkit(module));
   }
   return state.toolkitPromise;
+}
+
+function keyLabel(key) {
+  return key.replace(/b$/, "\u266D").replace(/#$/, "\u266F");
 }
 
 function transposeName(piece, key) {
@@ -370,8 +378,8 @@ function showPiece(piece) {
   renderScore(piece);
   const difficulty = difficultyLabel();
   el("practice-meta").textContent = difficulty
-    ? `${state.key} major · ${difficulty} · OH ${piece.id}`
-    : `${state.key} major · OH ${piece.id}`;
+    ? `${keyLabel(state.key)} major · ${difficulty} · OH ${piece.id}`
+    : `${keyLabel(state.key)} major · OH ${piece.id}`;
   el("info").disabled = false;
 }
 
@@ -677,7 +685,7 @@ function openInfo() {
   if (piece.tune) details.push(piece.tune);
   if (piece.composer) details.push(piece.composer);
   if (piece.author) details.push(piece.author);
-  details.push(`Originally ${piece.original_key}`);
+  details.push(`Originally ${keyLabel(piece.original_key)}`);
   details.push(piece.meter);
   details.push(`Level ${piece.rhythm_level} — ${piece.rhythm_label}`);
   details.push(`Shortest note: ${piece.shortest_note_name}`);

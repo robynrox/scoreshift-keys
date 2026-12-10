@@ -8,7 +8,8 @@
   --accent-soft: #f1dcdc;
   --shadow: 0 10px 30px rgba(31, 35, 40, 0.14);
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    "Helvetica Neue", Arial, "Apple Symbols", "Segoe UI Symbol", "Noto Music",
+    "Noto Sans Symbols", "Bravura", sans-serif;
 }
 
 * {
