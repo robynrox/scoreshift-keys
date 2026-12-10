@@ -1,6 +1,6 @@
 "use strict";
 
-const SHELL_CACHE = "scoreshift-pwa-shell-v22";
+const SHELL_CACHE = "scoreshift-pwa-shell-v23";
 const CORPUS_CACHE = "scoreshift-pwa-corpus-v1";
 const SHELL = [
   "./",
