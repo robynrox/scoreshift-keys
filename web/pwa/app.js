@@ -355,8 +355,10 @@ async function renderScore(piece, { keepPage = false } = {}) {
       spacingStaff: 12,
       spacingSystem: 16,
     };
-    const transpose = transposeName(piece, state.key);
-    if (transpose) options.transpose = transpose;
+    // Always set transpose, including the empty string.  Verovio's
+    // setOptions merges into the existing toolkit, so omitting this would
+    // leave the previous piece's transpose in place when Next is pressed.
+    options.transpose = transposeName(piece, state.key);
     toolkit.setOptions(options);
     if (!toolkit.loadData(renderXml)) throw new Error("Verovio could not load the score");
     const pages = toolkit.getPageCount();
