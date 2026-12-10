@@ -167,6 +167,15 @@ function transposeName(piece, key) {
   return `${shift > 0 ? "+" : "-"}${key}`;
 }
 
+function scorePageWidth(piece) {
+  // Long scores already need a wide page; short, sparse scores reflow to more
+  // systems and a larger staff when the virtual page is narrower.
+  const bars = piece.bars || 16;
+  if (bars <= 20) return 1200;
+  if (bars <= 28) return 1700;
+  return 2100;
+}
+
 async function renderScore(piece) {
   cancelRender();
   const token = state.renderToken;
@@ -182,13 +191,14 @@ async function renderScore(piece) {
     const options = {
       inputFrom: "xml",
       scale: 40,
-      pageWidth: 2100,
+      pageWidth: scorePageWidth(piece),
       pageHeight: 2970,
       adjustPageHeight: true,
       adjustPageWidth: false,
       footer: "none",
       header: "none",
       mnumInterval: 1,
+      breaksNoWidow: true,
       spacingStaff: 12,
       spacingSystem: 16,
     };
@@ -533,10 +543,18 @@ function openInfo() {
   details.push(`Overall difficulty ${piece.difficulty_score}/7 (${piece.difficulty_band_label})`);
   el("info-details").textContent = details.join(" · ");
   const play = el("info-play");
+  const midi = el("info-midi");
   const status = el("info-audio-status");
   play.hidden = !piece.midi;
   play.disabled = false;
   play.textContent = "Listen";
+  if (piece.midi) {
+    midi.href = `corpus/${piece.midi}`;
+    midi.hidden = false;
+  } else {
+    midi.hidden = true;
+    midi.removeAttribute("href");
+  }
   status.hidden = true;
   el("info-overlay").hidden = false;
   el("info-close").focus();

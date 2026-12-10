@@ -593,6 +593,7 @@ a {
 }
 
 .score-page {
+  width: 100%;
   background: var(--paper);
 }
 
@@ -613,4 +614,10 @@ a {
 .info-actions button {
   font: inherit;
   cursor: pointer;
+}
+
+.info-actions a {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  margin-top: 0.4rem;
 }
