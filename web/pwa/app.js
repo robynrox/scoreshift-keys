@@ -337,9 +337,21 @@ async function renderScore(piece, { keepPage = false } = {}) {
       mnumInterval: 1,
       breaks: layout.barsPerSystem && bars > layout.barsPerSystem ? "encoded" : "auto",
       breaksNoWidow: true,
-      // For very short pieces, match the last system to the justified width of
-      // the preceding ones rather than leaving a lone final bar left-aligned.
-      ...(bars <= 8 ? { minLastJustification: 0 } : {}),
+      // Justify a final system that is nearly as full as the others; leave
+      // only a genuinely short tail at its natural width.  Verovio does not
+      // offer partial justification, so this chooses between full width and
+      // natural width.
+      ...(layout.barsPerSystem
+        ? {
+            minLastJustification:
+              bars <= 8 ||
+              (bars % layout.barsPerSystem || layout.barsPerSystem) /
+                layout.barsPerSystem >=
+                0.6
+                ? 0
+                : 1,
+          }
+        : {}),
       spacingStaff: 12,
       spacingSystem: 16,
     };
