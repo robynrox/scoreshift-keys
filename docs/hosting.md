@@ -87,7 +87,8 @@ served over HTTPS at:
 The workflow deploys the PWA only; the PDF library remains a local/static
 option until a full-site build is added. The build runs the pinned Docker
 toolchain, so it needs a GitHub-hosted runner with Docker (the standard
-`ubuntu-latest` runner has it).
+`ubuntu-latest` runner has it). For this repository the published URL is
+<https://robynrox.github.io/scoreshift-keys/>.
 
 Alternatives:
 

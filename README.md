@@ -183,7 +183,9 @@ path while the client layout quality is reviewed.
 The PWA currently uses Verovio **6.0.0** because 6.1+ fails to initialise in
 Firefox/Zen with a WASM validation error. The score page is now one page of a
 paginated score rather than a scrolling, auto-height render. The `.github`
-workflow can publish the PWA to GitHub Pages; see `docs/hosting.md`.
+workflow can publish the PWA to GitHub Pages at
+<https://robynrox.github.io/scoreshift-keys/>; enable **Pages → GitHub Actions**
+in the repository settings first. See `docs/hosting.md`.
 
 ## Layout
 
