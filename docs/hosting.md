@@ -41,9 +41,14 @@ will not register the worker. The PDF app remains on port 8000.
 
 The PWA paginates scores rather than scrolling them. Choose **Fit screen**
 (the page follows the current viewport, including portrait/landscape),
-**A4 portrait**, or **A4 landscape** before starting. Turn pages by tapping the
-left or right half of the score, using the edge arrows, or pressing the arrow
-keys. The page size control is persisted in browser storage.
+**A4 portrait**, or **A4 landscape** before starting. In Fit screen mode the
+layout targets three to five systems per page and forces system/page breaks
+based on the viewport and piece length, so a landscape laptop does not put a
+whole piece on one very wide line. Turn pages by tapping the left or right half
+of the score, using the edge arrows, or pressing the arrow keys. The page size
+control is persisted in browser storage. The practice toolbar also has a
+**Listen** button for the synthesised MIDI preview; Info retains the MIDI file
+link.
 
 ## Static site
 

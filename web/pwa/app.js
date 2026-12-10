@@ -5,6 +5,9 @@ const STORAGE_KEY = "scoreshift-pwa-v1";
 const CORPUS_CACHE = "scoreshift-pwa-corpus-v1";
 const SCALE = 40;
 const PAGE_MODES = new Set(["screen", "a4-portrait", "a4-landscape"]);
+const SCREEN_SYSTEM_HEIGHT = 530;
+const SCREEN_PAGE_MARGIN = 100;
+const MAX_BARS_PER_SYSTEM = 8;
 const state = {
   manifest: null,
   key: "C",
@@ -123,6 +126,7 @@ function showSelection() {
   cancelRender();
   clearScore();
   state.current = null;
+  updatePlayButtons();
   el("practice-view").hidden = true;
   el("selection-view").hidden = false;
   closeInfo();
@@ -188,17 +192,79 @@ function scoreStageSize() {
   return { width: Math.max(280, width), height: Math.max(280, height) };
 }
 
-function pageDimensions() {
-  if (state.pageMode === "a4-portrait") return { width: 2100, height: 2970 };
-  if (state.pageMode === "a4-landscape") return { width: 2970, height: 2100 };
-  // Match the screen: render slightly wider than the viewport so systems do not
-  // end up with a single orphaned bar, then scale the page down to fit.
-  const area = scoreStageSize();
-  const factor = 1.08;
+function screenLayout(piece, area) {
+  const landscape = area.width >= area.height;
+  const bars = Math.max(1, piece.bars || 16);
+  if (bars <= 8) {
+    const systemsPage = bars <= 4 ? 1 : 2;
+    const barsPerSystem = Math.ceil(bars / systemsPage);
+    let pageWidth = area.width >= 1200 ? 2100 : area.width >= 600 ? 1400 : 900;
+    if (bars <= 4) {
+      pageWidth = Math.max(
+        area.width >= 1200 ? 2600 : area.width >= 600 ? 1600 : 800,
+        (area.width * 100) / 60,
+      );
+    }
+    const pageHeight = Math.max(
+      systemsPage * SCREEN_SYSTEM_HEIGHT + SCREEN_PAGE_MARGIN,
+      (pageWidth * area.height) / area.width,
+    );
+    return {
+      width: Math.round(pageWidth),
+      height: Math.round(pageHeight),
+      scale: Math.min((area.width * 100) / pageWidth, (area.height * 100) / pageHeight),
+      systemsPage,
+      barsPerSystem,
+    };
+  }
+  const maxSystems = landscape ? 4 : 5;
+  const systemsPage = Math.min(maxSystems, Math.max(1, Math.ceil(bars / 6)));
+  const barsPerSystem = Math.min(
+    MAX_BARS_PER_SYSTEM,
+    Math.max(1, Math.ceil(bars / systemsPage)),
+  );
+  let pageHeight = systemsPage * SCREEN_SYSTEM_HEIGHT + SCREEN_PAGE_MARGIN;
+  let pageWidth = Math.round((area.width * pageHeight) / area.height);
+  const minBarWidth = area.width >= 1200 ? 300 : area.width >= 600 ? 200 : 150;
+  const minWidth = barsPerSystem * minBarWidth;
+  if (pageWidth < minWidth) {
+    pageWidth = minWidth;
+    pageHeight = Math.round((pageWidth * area.height) / area.width);
+  }
   return {
-    width: Math.round((area.width * 100 * factor) / SCALE),
-    height: Math.round((area.height * 100 * factor) / SCALE),
+    width: pageWidth,
+    height: pageHeight,
+    scale: (area.width * 100) / pageWidth,
+    systemsPage,
+    barsPerSystem,
   };
+}
+
+function pageLayout(piece) {
+  if (state.pageMode === "a4-portrait") {
+    return { width: 2100, height: 2970, scale: SCALE, systemsPage: 0, barsPerSystem: 0 };
+  }
+  if (state.pageMode === "a4-landscape") {
+    return { width: 2970, height: 2100, scale: SCALE, systemsPage: 0, barsPerSystem: 0 };
+  }
+  return screenLayout(piece, scoreStageSize());
+}
+
+function withForcedBreaks(xml, layout, bars) {
+  if (!layout.barsPerSystem || !layout.systemsPage) return xml;
+  const pageBars = layout.barsPerSystem * layout.systemsPage;
+  let result = xml;
+  for (let measure = 2; measure <= bars; measure += 1) {
+    const newSystem = (measure - 1) % layout.barsPerSystem === 0;
+    if (!newSystem) continue;
+    const newPage = (measure - 1) % pageBars === 0;
+    const attribute = newPage ? 'new-page="yes"' : 'new-system="yes"';
+    result = result.replace(
+      new RegExp(`(<measure\\s+number="${measure}"[^>]*>)`, "g"),
+      `$1<print ${attribute} />`,
+    );
+  }
+  return result;
 }
 
 function setPage(index) {
@@ -243,17 +309,20 @@ async function renderScore(piece, { keepPage = false } = {}) {
     if (token !== state.renderToken) return;
     const toolkit = await verovioToolkit();
     if (token !== state.renderToken) return;
-    const dimensions = pageDimensions();
+    const layout = pageLayout(piece);
+    const bars = Math.max(1, piece.bars || 16);
+    const renderXml = withForcedBreaks(xml, layout, bars);
     const options = {
       inputFrom: "xml",
-      scale: SCALE,
-      pageWidth: dimensions.width,
-      pageHeight: dimensions.height,
+      scale: layout.scale,
+      pageWidth: layout.width,
+      pageHeight: layout.height,
       adjustPageHeight: false,
       adjustPageWidth: false,
       footer: "none",
       header: "none",
       mnumInterval: 1,
+      breaks: layout.barsPerSystem && bars > layout.barsPerSystem ? "encoded" : "auto",
       breaksNoWidow: true,
       spacingStaff: 12,
       spacingSystem: 16,
@@ -261,7 +330,7 @@ async function renderScore(piece, { keepPage = false } = {}) {
     const transpose = transposeName(piece, state.key);
     if (transpose) options.transpose = transpose;
     toolkit.setOptions(options);
-    if (!toolkit.loadData(xml)) throw new Error("Verovio could not load the score");
+    if (!toolkit.loadData(renderXml)) throw new Error("Verovio could not load the score");
     const pages = toolkit.getPageCount();
     const container = el("score-pages");
     for (let page = 1; page <= pages; page += 1) {
@@ -288,6 +357,7 @@ async function renderScore(piece, { keepPage = false } = {}) {
 function showPiece(piece) {
   stopMidi();
   state.current = piece;
+  updatePlayButtons();
   showPractice();
   renderScore(piece);
   const difficulty = difficultyLabel();
@@ -341,6 +411,17 @@ function startPractice() {
 
 /* ---------- MIDI preview ---------- */
 
+function updatePlayButtons({ playing = false, disabled = false } = {}) {
+  const hasMidi = Boolean(state.current && state.current.midi);
+  for (const id of ["practice-play", "info-play"]) {
+    const button = el(id);
+    if (!button) continue;
+    button.hidden = !hasMidi;
+    button.disabled = disabled;
+    button.textContent = playing ? "Stop" : "Listen";
+  }
+}
+
 function stopMidi() {
   state.audioToken += 1;
   if (state.audioTimer) {
@@ -368,8 +449,7 @@ function stopMidi() {
     state.audio = null;
     ctx.close().catch(() => {});
   }
-  const button = el("info-play");
-  if (button && !button.hidden) button.textContent = "Listen";
+  updatePlayButtons();
 }
 
 function parseMidi(buffer) {
@@ -506,19 +586,20 @@ function parseMidi(buffer) {
 }
 
 async function playMidi(piece) {
+  if (!piece || !piece.midi) return;
   if (state.audio) {
     stopMidi();
     return;
   }
-  const button = el("info-play");
   const status = el("info-audio-status");
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) {
+    showToast("Audio is not supported.");
     status.hidden = false;
     status.textContent = "Audio is not supported.";
     return;
   }
-  button.disabled = true;
+  updatePlayButtons({ disabled: true });
   status.hidden = false;
   status.textContent = "Loading…";
   const ctx = new AudioContextClass();
@@ -565,8 +646,7 @@ async function playMidi(piece) {
     }
     state.audioMaster = master;
     state.audioNodes = nodes;
-    button.disabled = false;
-    button.textContent = "Stop";
+    updatePlayButtons({ playing: true });
     status.textContent = "";
     state.audioTimer = window.setTimeout(
       () => stopMidi(),
@@ -578,7 +658,6 @@ async function playMidi(piece) {
     stopMidi();
     status.hidden = false;
     status.textContent = "Could not play this MIDI.";
-    button.disabled = false;
   }
 }
 
@@ -596,12 +675,9 @@ function openInfo() {
   details.push(`Shortest note: ${piece.shortest_note_name}`);
   details.push(`Overall difficulty ${piece.difficulty_score}/7 (${piece.difficulty_band_label})`);
   el("info-details").textContent = details.join(" · ");
-  const play = el("info-play");
   const midi = el("info-midi");
   const status = el("info-audio-status");
-  play.hidden = !piece.midi;
-  play.disabled = false;
-  play.textContent = "Listen";
+  updatePlayButtons({ playing: Boolean(state.audio) });
   if (piece.midi) {
     midi.href = `corpus/${piece.midi}`;
     midi.hidden = false;
@@ -720,6 +796,9 @@ function bind() {
   el("menu").addEventListener("click", showSelection);
   el("info").addEventListener("click", openInfo);
   el("info-play").addEventListener("click", () => {
+    if (state.current) playMidi(state.current);
+  });
+  el("practice-play").addEventListener("click", () => {
     if (state.current) playMidi(state.current);
   });
   el("info-close").addEventListener("click", closeInfo);

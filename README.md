@@ -135,11 +135,12 @@ The app has two screens:
 
 1. **Selection** — a circle of fifths for the 12 major keys, a grouping choice
    (rhythm or overall score), a difficulty selector, then **Start**.
-2. **Practice** — the score fills the screen, with only **Menu**, **Info** and
-   **Next** in a small toolbar. Longer pieces are paginated: tap or click the
-   left/right half of the score, use the edge arrows, or press the arrow keys.
-   The PDF is rendered at device resolution, so it stays sharp on a retina
-   iPad; **Info** also offers the PDF and MIDI file.
+2. **Practice** — the score fills the screen, with only **Menu**, **Listen**,
+   **Info** and **Next** in a small toolbar. Longer pieces are paginated: tap or
+   click the left/right half of the score, use the edge arrows, or press the
+   arrow keys. **Listen** plays the synthesised MIDI preview without opening
+   Info. The PDF is rendered at device resolution, so it stays sharp on a
+   retina iPad; **Info** also offers the PDF and MIDI file.
 
 There is no timer, no accuracy checker and no tempo enforcement. You can look
 at the score for as long as you like; **Next** brings up another unseen piece in
@@ -173,7 +174,10 @@ original-key symbolic corpus:
 - Choose **Fit screen** (the page follows the current portrait/landscape
   viewport), **A4 portrait**, or **A4 landscape** on the selection screen. Long
   scores paginate; tap the left/right half of the score or use the arrows to
-  turn pages.
+  turn pages. In Fit screen mode the page shape and staff size are chosen from
+  the viewport and the piece length, with explicit system breaks so a wide
+  laptop screen gets three or four usable grand staffs instead of one very
+  wide line.
 
 Service workers require a secure context: use `localhost` or HTTPS. On an iPad
 over a plain LAN `http://` address the PDF app works, but PWA installation and
