@@ -382,6 +382,10 @@ a {
   background: transparent;
 }
 
+.practice-score.has-pages .score-page svg {
+  max-height: calc(100% - 2.2rem);
+}
+
 .score-page svg {
   display: block;
   width: auto;

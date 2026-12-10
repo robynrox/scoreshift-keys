@@ -136,6 +136,7 @@ function showPractice() {
 
 function clearScore() {
   el("score-pages").replaceChildren();
+  el("score-stage").classList.remove("has-pages");
   state.pageIndex = 0;
   state.pageElements = [];
   el("page-nav").hidden = true;
@@ -210,6 +211,7 @@ function setPage(index) {
   state.pageElements.forEach((page, pageIndex) => {
     page.hidden = pageIndex !== state.pageIndex;
   });
+  el("score-stage").classList.toggle("has-pages", count > 1);
   el("page-nav").hidden = count <= 1;
   el("page-indicator").textContent = `${state.pageIndex + 1} / ${count}`;
   el("page-prev").disabled = state.pageIndex <= 0;
