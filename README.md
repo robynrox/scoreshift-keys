@@ -46,6 +46,7 @@ make spike     # transpose and render piece 027 -> build/spike/027/
 make pilot     # build the 20-piece C-major pilot -> build/pilot/
 make library   # all eligible pieces x 12 major keys -> build/library/ + app
 make library JOBS=8   # explicit worker count (0 = auto)
+make symbolic  # original-key MusicXML/MIDI pack -> build/symbolic/
 make app       # serve the app at http://<mac-ip>:8000/
 make site      # export the static site to site/
 make single ID=031 KEY=G   # regenerate one piece for inspection
@@ -111,6 +112,11 @@ parallel; `JOBS=0` picks up to eight workers. `make app` serves it on port 8000.
 The library keeps one PDF and one MIDI per score — the app renders the PDF with
 a pinned PDF.js build, so there are no duplicate PNG/SVG files. The full
 `manifest.json` is for verification; the app fetches the smaller `app.json`.
+
+`make symbolic` builds the compact PWA corpus: one original-key MusicXML and
+MIDI per piece, plus signed shifts from the original key to each of the twelve
+major keys. This is the foundation for offline, client-side transposition and
+rendering; the PDF library remains the current app and print path.
 
 Difficulty is rhythmic, not editorial:
 

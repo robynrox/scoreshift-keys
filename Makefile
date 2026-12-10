@@ -2,7 +2,7 @@ SHELL := /bin/bash
 COMPOSE := docker compose
 IMAGE := scoreshift:dev
 
-.PHONY: image spike pilot library app single enrich site catalog test shell verify clean help
+.PHONY: image spike pilot library app single enrich symbolic site catalog test shell verify clean help
 
 ID ?= 031
 KEY ?= C
@@ -44,6 +44,11 @@ enrich: image
 	 GIT_COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo unknown) \
 	 $(COMPOSE) run --rm scoreshift python3 -m scoreshift enrich
 
+symbolic: image
+	@IMAGE_ID=$$(docker image inspect $(IMAGE) --format '{{.Id}}') \
+	 GIT_COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo unknown) \
+	 $(COMPOSE) run --rm scoreshift python3 -m scoreshift symbolic --jobs $(JOBS)
+
 site:
 	@test -f build/library/manifest.json || (echo "Run make library first"; exit 1)
 	rm -rf site
@@ -84,6 +89,7 @@ help:
 	@echo "make app      Serve build/library at http://<mac-ip>:8000/"
 	@echo "make single   Render one piece: make single ID=031 KEY=G"
 	@echo "make enrich   Add difficulty scores to an existing library"
+	@echo "make symbolic Build the original-key MusicXML/MIDI PWA corpus"
 	@echo "make site     Copy the static app + scores to site/"
 	@echo "make catalog  Write build/catalog.json and build/catalog.csv"
 	@echo "make test     Run the unit tests inside the container"

@@ -134,6 +134,13 @@ def _enrich(args: argparse.Namespace) -> int:
     return 0
 
 
+def _symbolic(args: argparse.Namespace) -> int:
+    from .symbolic import build_symbolic
+
+    build_symbolic(args.source, args.build, jobs=args.jobs)
+    return 0
+
+
 def _render(args: argparse.Namespace) -> int:
     if args.key not in KEY_SLUGS:
         raise SystemExit(f"unknown key: {args.key}")
@@ -335,6 +342,17 @@ def build_parser() -> argparse.ArgumentParser:
         "enrich", help="add objective difficulty scores to an existing library"
     )
     enrich_parser.set_defaults(func=_enrich)
+
+    symbolic_parser = subparsers.add_parser(
+        "symbolic", help="build the original-key MusicXML/MIDI corpus for the PWA"
+    )
+    symbolic_parser.add_argument(
+        "--jobs",
+        type=int,
+        default=0,
+        help="parallel workers (0 = auto, up to 8)",
+    )
+    symbolic_parser.set_defaults(func=_symbolic)
 
     render_parser = subparsers.add_parser(
         "render", help="render a single piece in a chosen key for inspection"
