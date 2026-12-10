@@ -152,6 +152,7 @@ file, the printable practice PDF, and the original titled Open Hymnal score.
 The layout works on desktop, iPad and phone; it has no iPad-specific APIs. The
 app is plain static HTML/CSS/JavaScript and can be published to any static host.
 See `docs/hosting.md` for local-network, static-site and GitHub Pages options.
+See `docs/clef-review.md` for the 322/038 ledger-line and clef review.
 
 ### Offline symbolic PWA (experimental)
 
