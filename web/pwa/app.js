@@ -329,6 +329,9 @@ async function renderScore(piece, { keepPage = false } = {}) {
       mnumInterval: 1,
       breaks: layout.barsPerSystem && bars > layout.barsPerSystem ? "encoded" : "auto",
       breaksNoWidow: true,
+      // For very short pieces, match the last system to the justified width of
+      // the preceding ones rather than leaving a lone final bar left-aligned.
+      ...(bars <= 8 ? { minLastJustification: 0 } : {}),
       spacingStaff: 12,
       spacingSystem: 16,
     };
