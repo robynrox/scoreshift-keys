@@ -6,7 +6,7 @@ const CORPUS_CACHE = "scoreshift-pwa-corpus-v1";
 const SCALE = 40;
 const PAGE_MODES = new Set(["screen", "a4-portrait", "a4-landscape"]);
 const SCREEN_SYSTEM_HEIGHT = 530;
-const SCREEN_PAGE_MARGIN = 100;
+const SCREEN_PAGE_MARGIN = 180;
 const MAX_BARS_PER_SYSTEM = 8;
 const state = {
   manifest: null,
