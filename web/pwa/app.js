@@ -196,20 +196,28 @@ function screenLayout(piece, area) {
   const landscape = area.width >= area.height;
   const bars = Math.max(1, piece.bars || 16);
   if (bars <= 8) {
-    const systemsPage = bars <= 4 ? 1 : 2;
-    const barsPerSystem = Math.ceil(bars / systemsPage);
-    let pageWidth = area.width >= 1200 ? 2100 : area.width >= 600 ? 1400 : 900;
-    if (bars <= 4) {
-      pageWidth = Math.max(
-        area.width >= 1200 ? 2600 : area.width >= 600 ? 1600 : 800,
-        (area.width * 100) / 60,
-      );
-    }
+    const beats = parseFloat(piece.meter) || 4;
+    const targetBarWidth = Math.max(180, 60 * beats);
+    const maxSystems = area.width >= area.height ? 4 : 5;
+    let barsPerSystem = Math.max(
+      1,
+      Math.min(bars, Math.floor(area.width / targetBarWidth)),
+    );
+    let systemsPage = Math.min(maxSystems, Math.ceil(bars / barsPerSystem));
+    barsPerSystem = Math.ceil(bars / systemsPage);
+    systemsPage = Math.ceil(bars / barsPerSystem);
     const pageHeight = systemsPage * SCREEN_SYSTEM_HEIGHT + SCREEN_PAGE_MARGIN;
+    let pageWidth = Math.round((area.width * pageHeight) / area.height);
+    const minBarWidth = area.width >= 600 ? 300 : 150;
+    const minWidth = barsPerSystem * minBarWidth;
+    if (pageWidth < minWidth) pageWidth = minWidth;
     return {
-      width: Math.round(pageWidth),
-      height: Math.round(pageHeight),
-      scale: Math.min((area.width * 100) / pageWidth, (area.height * 100) / pageHeight),
+      width: pageWidth,
+      height: pageHeight,
+      scale: Math.min(
+        (area.width * 100) / pageWidth,
+        (area.height * 100) / pageHeight,
+      ),
       systemsPage,
       barsPerSystem,
     };
