@@ -41,6 +41,9 @@ the original voicing.
    preserving pitch classes. This can change voicing and harmonic spacing and
    is not recommended as a general rule.
 
-A four-staff prototype has been rendered for both pieces; it removes the
-ledger lines cleanly with treble-8 clefs for alto and tenor. The next decision is
-whether that should be an optional layout, a per-piece override, or both.
+A four-staff prototype was rendered for both pieces; it removes the ledger
+lines cleanly with treble-8 clefs for alto and tenor. It is not being shipped.
+
+**Decision:** keep the two-staff keyboard layout. The ledger lines are accepted
+as part of the reading challenge, and the occasional awkward source piece can
+simply be skipped. Four-part vocal layout is not a goal for this app.
