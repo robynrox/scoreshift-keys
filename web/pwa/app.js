@@ -205,10 +205,7 @@ function screenLayout(piece, area) {
         (area.width * 100) / 60,
       );
     }
-    const pageHeight = Math.max(
-      systemsPage * SCREEN_SYSTEM_HEIGHT + SCREEN_PAGE_MARGIN,
-      (pageWidth * area.height) / area.width,
-    );
+    const pageHeight = systemsPage * SCREEN_SYSTEM_HEIGHT + SCREEN_PAGE_MARGIN;
     return {
       width: Math.round(pageWidth),
       height: Math.round(pageHeight),

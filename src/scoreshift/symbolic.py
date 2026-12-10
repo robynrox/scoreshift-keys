@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -65,6 +66,29 @@ def normalise_barlines(xml_path: Path) -> None:
     tree.write(xml_path, encoding="unicode", xml_declaration=True)
 
 
+_SECTION_WORD = re.compile(
+    r"^(?:to\s+)?(?:refrain|verse|chorus)(?:\s+\d+)?$",
+    re.IGNORECASE,
+)
+
+
+def strip_section_words(xml_path: Path) -> None:
+    """Remove section labels such as Refrain and Verse, keeping the barlines."""
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+    for parent in root.iter():
+        for direction in list(parent.findall("direction")):
+            for direction_type in list(direction.findall("direction-type")):
+                for words in list(direction_type.findall("words")):
+                    if _SECTION_WORD.match((words.text or "").strip()):
+                        direction_type.remove(words)
+                if not list(direction_type):
+                    direction.remove(direction_type)
+            if not list(direction):
+                parent.remove(direction)
+    tree.write(xml_path, encoding="unicode", xml_declaration=True)
+
+
 def _symbolic_one(
     piece: Piece,
     source_dir: Path,
@@ -93,6 +117,7 @@ def _symbolic_one(
         dedupe_right_barlines(xml_path)
         mark_pickup_measures(xml_path)
         normalise_barlines(xml_path)
+        strip_section_words(xml_path)
 
         final_xml = pieces_dir / f"{stem}.xml"
         shutil.copy2(xml_path, final_xml)

@@ -5,7 +5,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from scoreshift.symbolic import normalise_barlines
+from scoreshift.symbolic import normalise_barlines, strip_section_words
 
 XML = """<?xml version="1.0" encoding="utf-8"?>
 <score-partwise>
@@ -50,6 +50,29 @@ class BarlineTests(unittest.TestCase):
             self.assertEqual(
                 root.findtext("./part/measure/barline/bar-style"),
                 "light-heavy",
+            )
+
+
+class SectionWordTests(unittest.TestCase):
+    def test_section_words_are_removed_but_other_directions_remain(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "score.xml"
+            path.write_text(
+                """<score-partwise><part id="P1"><measure number="1">
+                <direction><direction-type><words>Refrain</words></direction-type></direction>
+                <direction><direction-type><words>To Refrain</words></direction-type></direction>
+                <direction><direction-type><words>rall.</words></direction-type></direction>
+                <direction><direction-type><words>Verse 2</words></direction-type></direction>
+                <barline location="right"><bar-style>light-light</bar-style></barline>
+                </measure></part></score-partwise>""",
+                encoding="utf-8",
+            )
+            strip_section_words(path)
+            root = ET.parse(path).getroot()
+            words = [w.text for w in root.iter("words")]
+            self.assertEqual(words, ["rall."])
+            self.assertEqual(
+                root.findtext("./part/measure/barline/bar-style"), "light-light"
             )
 
 
