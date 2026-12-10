@@ -1,7 +1,9 @@
 # Known timing issues
 
-These pieces were excluded from the full library because the MusicXML measure
-durations do not add up. They are not in the app. The generated
+These pieces were excluded from the full PDF library because the MusicXML
+measure durations do not add up. They are not in the PDF practice app. The
+symbolic PWA corpus still includes all 309 source pieces, so these can be
+reviewed there; the PDF library remains the validated path. The generated
 `build/library/known-issues.json` records the exact measures for each key:
 30 pieces × 12 keys = 360 excluded scores.
 
@@ -47,6 +49,16 @@ conversion artefact, or an unusual anacrusis. They can be fixed individually.
   balanced by a short final bar.
 - **054 All My Heart This Night Rejoices** — the lower voice has an overfull
   measure (8 beats in 4/4).
+
+## Renderer note: 344 Lift High The Cross
+
+The symbolic PWA includes 344. Its final bar ends with a run of grace notes
+after a whole note. Verovio 6.0 allocates a wide bar but places the trailing
+grace group near the whole note, leaving a large empty remainder and making the
+grace cluster tight. Wider pages (screen/A4) avoid the worst overlap with the
+whole notes, but the cluster itself remains cramped. This is a Verovio layout
+limitation, separate from the timing issue that excludes 344 from the PDF
+library.
 
 ## Regenerating after a fix
 

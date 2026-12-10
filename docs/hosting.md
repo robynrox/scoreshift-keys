@@ -39,6 +39,12 @@ The experimental PWA is served on port 8001 and can also be exported under
 require HTTPS or `localhost`; a plain LAN IP over HTTP will serve the app but
 will not register the worker. The PDF app remains on port 8000.
 
+The PWA paginates scores rather than scrolling them. Choose **Fit screen**
+(the page follows the current viewport, including portrait/landscape),
+**A4 portrait**, or **A4 landscape** before starting. Turn pages by tapping the
+left or right half of the score, using the edge arrows, or pressing the arrow
+keys. The page size control is persisted in browser storage.
+
 ## Static site
 
 ```bash
@@ -70,20 +76,30 @@ what makes this small enough to host for free.
 
 ## GitHub Pages
 
-The repository is not yet initialised as a Git repository. When it is, the
-simplest options are:
+The repository includes `.github/workflows/pwa-pages.yml`, which builds the
+symbolic PWA with `make pwa` and deploys `build/pwa/` to GitHub Pages on pushes
+to `main` (and on manual dispatch). In the repository settings, set **Pages →
+Build and deployment → Source** to **GitHub Actions** once. The app is then
+served over HTTPS at:
+
+- `https://<owner>.github.io/scoreshift-keys/`
+
+The workflow deploys the PWA only; the PDF library remains a local/static
+option until a full-site build is added. The build runs the pinned Docker
+toolchain, so it needs a GitHub-hosted runner with Docker (the standard
+`ubuntu-latest` runner has it).
+
+Alternatives:
 
 1. Publish `site/` from a `gh-pages` branch (keep generated output out of the
    main branch).
-2. Add a GitHub Actions workflow that builds and deploys `site/`. The score
-   build needs Docker with LilyPond, so this takes a few minutes and a runner
-   with Docker; a prebuilt `site/` deployment is simpler.
-3. Use Netlify/Cloudflare Pages to publish the `site/` folder; no build command
+2. Use Netlify/Cloudflare Pages to publish the `site/` folder; no build command
    is needed if the folder is uploaded directly.
+3. Add a later workflow that runs `make site`; this builds the full PDF library
+   and takes considerably longer.
 
-`site/` is generated output. It is currently not in `.gitignore`; decide whether
-to commit it, publish it on a separate branch, or upload it to a static host.
-Do not commit `build/`.
+`site/` and `build/` are generated output and are ignored by git. Do not commit
+them.
 
 ## Attribution and licensing
 

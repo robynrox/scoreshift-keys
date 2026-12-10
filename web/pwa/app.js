@@ -3,10 +3,13 @@ import { VerovioToolkit } from "./vendor/verovio/verovio.mjs";
 
 const STORAGE_KEY = "scoreshift-pwa-v1";
 const CORPUS_CACHE = "scoreshift-pwa-corpus-v1";
+const SCALE = 40;
+const PAGE_MODES = new Set(["screen", "a4-portrait", "a4-landscape"]);
 const state = {
   manifest: null,
   key: "C",
   difficulty: "all",
+  pageMode: "screen",
   current: null,
   seen: {},
   renderToken: 0,
@@ -16,6 +19,10 @@ const state = {
   audioNodes: [],
   audioTimer: null,
   audioToken: 0,
+  pageIndex: 0,
+  pageElements: [],
+  currentXml: null,
+  currentXmlId: null,
 };
 
 const el = (id) => document.getElementById(id);
@@ -34,6 +41,7 @@ function persist() {
     JSON.stringify({
       key: state.key,
       difficulty: state.difficulty,
+      pageMode: state.pageMode,
       seen: state.seen,
     }),
   );
@@ -128,7 +136,11 @@ function showPractice() {
 
 function clearScore() {
   el("score-pages").replaceChildren();
-  el("score-pages").classList.remove("multi");
+  state.pageIndex = 0;
+  state.pageElements = [];
+  el("page-nav").hidden = true;
+  el("page-prev-edge").hidden = true;
+  el("page-next-edge").hidden = true;
   el("score-loading").hidden = true;
   el("practice-empty").hidden = true;
 }
@@ -167,33 +179,75 @@ function transposeName(piece, key) {
   return `${shift > 0 ? "+" : "-"}${key}`;
 }
 
-function scorePageWidth(piece) {
-  // Long scores already need a wide page; short, sparse scores reflow to more
-  // systems and a larger staff when the virtual page is narrower.
-  const bars = piece.bars || 16;
-  if (bars <= 20) return 1200;
-  if (bars <= 28) return 1700;
-  return 2100;
+function scoreStageSize() {
+  const stage = el("score-stage");
+  const style = window.getComputedStyle(stage);
+  const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  return { width: Math.max(280, width), height: Math.max(280, height) };
 }
 
-async function renderScore(piece) {
+function pageDimensions() {
+  if (state.pageMode === "a4-portrait") return { width: 2100, height: 2970 };
+  if (state.pageMode === "a4-landscape") return { width: 2970, height: 2100 };
+  // Match the screen: render slightly wider than the viewport so systems do not
+  // end up with a single orphaned bar, then scale the page down to fit.
+  const area = scoreStageSize();
+  const factor = 1.08;
+  return {
+    width: Math.round((area.width * 100 * factor) / SCALE),
+    height: Math.round((area.height * 100 * factor) / SCALE),
+  };
+}
+
+function setPage(index) {
+  const count = state.pageElements.length;
+  if (!count) {
+    state.pageIndex = 0;
+    return;
+  }
+  state.pageIndex = Math.max(0, Math.min(count - 1, index));
+  state.pageElements.forEach((page, pageIndex) => {
+    page.hidden = pageIndex !== state.pageIndex;
+  });
+  el("page-nav").hidden = count <= 1;
+  el("page-indicator").textContent = `${state.pageIndex + 1} / ${count}`;
+  el("page-prev").disabled = state.pageIndex <= 0;
+  el("page-next").disabled = state.pageIndex >= count - 1;
+  el("page-prev-edge").hidden = state.pageIndex <= 0;
+  el("page-next-edge").hidden = state.pageIndex >= count - 1;
+}
+
+function turnPage(delta) {
+  if (state.pageElements.length <= 1) return;
+  setPage(state.pageIndex + delta);
+}
+
+async function renderScore(piece, { keepPage = false } = {}) {
   cancelRender();
   const token = state.renderToken;
+  const previousPage = state.pageIndex;
   clearScore();
   el("score-loading").hidden = false;
   try {
-    const response = await fetch(`corpus/${piece.xml}`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const xml = await response.text();
+    let xml = state.currentXml;
+    if (state.currentXmlId !== piece.id || !xml) {
+      const response = await fetch(`corpus/${piece.xml}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      xml = await response.text();
+      state.currentXml = xml;
+      state.currentXmlId = piece.id;
+    }
     if (token !== state.renderToken) return;
     const toolkit = await verovioToolkit();
     if (token !== state.renderToken) return;
+    const dimensions = pageDimensions();
     const options = {
       inputFrom: "xml",
-      scale: 40,
-      pageWidth: scorePageWidth(piece),
-      pageHeight: 2970,
-      adjustPageHeight: true,
+      scale: SCALE,
+      pageWidth: dimensions.width,
+      pageHeight: dimensions.height,
+      adjustPageHeight: false,
       adjustPageWidth: false,
       footer: "none",
       header: "none",
@@ -208,20 +262,18 @@ async function renderScore(piece) {
     if (!toolkit.loadData(xml)) throw new Error("Verovio could not load the score");
     const pages = toolkit.getPageCount();
     const container = el("score-pages");
-    container.classList.toggle("multi", pages > 1);
     for (let page = 1; page <= pages; page += 1) {
       const svg = toolkit.renderToSVG(page, {});
       const wrapper = document.createElement("div");
       wrapper.className = "score-page";
       wrapper.innerHTML = svg;
+      wrapper.hidden = true;
       container.appendChild(wrapper);
+      state.pageElements.push(wrapper);
     }
-    const footer = document.createElement("p");
-    footer.className = "score-footer";
-    footer.textContent = `OH ${piece.id} · Level ${piece.rhythm_level} · ${state.key} major`;
-    container.appendChild(footer);
     el("score-loading").hidden = true;
     el("practice-empty").hidden = true;
+    setPage(keepPage ? previousPage : 0);
   } catch (error) {
     if (token !== state.renderToken) return;
     console.error(error);
@@ -238,8 +290,8 @@ function showPiece(piece) {
   renderScore(piece);
   const difficulty = difficultyLabel();
   el("practice-meta").textContent = difficulty
-    ? `${state.key} major · ${difficulty}`
-    : `${state.key} major`;
+    ? `${state.key} major · ${difficulty} · OH ${piece.id}`
+    : `${state.key} major · OH ${piece.id}`;
   el("info").disabled = false;
 }
 
@@ -648,6 +700,18 @@ async function removeCorpus() {
   el("corpus-status").textContent = "Download once, then practice offline.";
 }
 
+function setPageMode(mode) {
+  if (!PAGE_MODES.has(mode)) return;
+  state.pageMode = mode;
+  el("page-size").value = mode;
+  persist();
+}
+
+function rerenderCurrent() {
+  if (!state.current || el("practice-view").hidden) return;
+  renderScore(state.current, { keepPage: true });
+}
+
 function bind() {
   el("start").addEventListener("click", startPractice);
   el("next").addEventListener("click", pickNext);
@@ -665,11 +729,44 @@ function bind() {
     persist();
     updateSelectionStatus();
   });
+  el("page-size").addEventListener("change", (event) => {
+    setPageMode(event.target.value);
+    rerenderCurrent();
+  });
+  el("page-prev").addEventListener("click", () => turnPage(-1));
+  el("page-next").addEventListener("click", () => turnPage(1));
+  el("page-prev-edge").addEventListener("click", () => turnPage(-1));
+  el("page-next-edge").addEventListener("click", () => turnPage(1));
+  el("score-stage").addEventListener("click", (event) => {
+    if (state.pageElements.length <= 1) return;
+    if (event.target.closest("button, a, .page-nav")) return;
+    const rect = el("score-pages").getBoundingClientRect();
+    turnPage(event.clientX < rect.left + rect.width / 2 ? -1 : 1);
+  });
   el("corpus-download").addEventListener("click", downloadCorpus);
   el("corpus-remove").addEventListener("click", removeCorpus);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeInfo();
+    if (event.key === "Escape") {
+      closeInfo();
+      return;
+    }
+    if (el("practice-view").hidden || !el("info-overlay").hidden) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      turnPage(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      turnPage(1);
+    }
   });
+  let resizeTimer = 0;
+  const handleViewportChange = () => {
+    if (state.pageMode !== "screen") return;
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(rerenderCurrent, 250);
+  };
+  window.addEventListener("resize", handleViewportChange);
+  window.addEventListener("orientationchange", handleViewportChange);
   window.addEventListener("online", updateCorpusStatus);
   window.addEventListener("offline", updateCorpusStatus);
 }
@@ -678,6 +775,7 @@ async function init() {
   const saved = savedState();
   state.seen = saved.seen || {};
   state.difficulty = saved.difficulty || "all";
+  state.pageMode = PAGE_MODES.has(saved.pageMode) ? saved.pageMode : "screen";
   try {
     const response = await fetch("corpus/corpus.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -694,7 +792,11 @@ async function init() {
   if (state.difficulty !== "all" && !valid.includes(state.difficulty)) {
     state.difficulty = "all";
   }
+  const params = new URLSearchParams(location.search);
+  const requestedPageSize = params.get("pageSize");
+  if (PAGE_MODES.has(requestedPageSize)) state.pageMode = requestedPageSize;
   populateDifficulties();
+  el("page-size").value = state.pageMode;
   buildCircle();
   selectKey(state.key);
   bind();
@@ -707,7 +809,6 @@ async function init() {
       console.error("Service worker registration failed", error);
     });
   }
-  const params = new URLSearchParams(location.search);
   const requestedKey = params.get("key");
   if (requestedKey && keys.includes(requestedKey)) selectKey(requestedKey);
   if (params.get("start") === "1") startPractice();

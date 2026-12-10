@@ -35,11 +35,20 @@
           <p id="corpus-status" class="status" role="status"></p>
         </div>
 
-        <label class="difficulty-control">Rhythm
-          <select id="difficulty-filter">
-            <option value="all">Any</option>
-          </select>
-        </label>
+        <div class="selection-controls">
+          <label class="difficulty-control">Page
+            <select id="page-size">
+              <option value="screen">Fit screen</option>
+              <option value="a4-portrait">A4 portrait</option>
+              <option value="a4-landscape">A4 landscape</option>
+            </select>
+          </label>
+          <label class="difficulty-control">Rhythm
+            <select id="difficulty-filter">
+              <option value="all">Any</option>
+            </select>
+          </label>
+        </div>
         <button id="start" class="primary large" type="button" disabled>Start</button>
         <p id="selection-status" class="status" role="status"></p>
       </div>
@@ -60,11 +69,18 @@
         <button id="next" class="tool next-tool" type="button">Next</button>
       </div>
     </div>
-    <div class="practice-score">
+    <div id="score-stage" class="practice-score">
       <div id="score-pages" class="score-pages"></div>
       <p id="score-loading" class="empty" hidden>Rendering score…</p>
       <div id="practice-empty" class="empty" hidden></div>
       <p id="toast" class="toast" hidden></p>
+      <button id="page-prev-edge" class="page-edge prev" type="button" aria-label="Previous page" hidden>‹</button>
+      <button id="page-next-edge" class="page-edge next" type="button" aria-label="Next page" hidden>›</button>
+      <div id="page-nav" class="page-nav" hidden>
+        <button id="page-prev" type="button" aria-label="Previous page">‹</button>
+        <span id="page-indicator"></span>
+        <button id="page-next" type="button" aria-label="Next page">›</button>
+      </div>
     </div>
   </section>
 
