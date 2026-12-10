@@ -11,7 +11,7 @@ import unicodedata
 from pathlib import Path
 
 from . import buildinfo, config
-from .abc import notes_in_voice, read_text
+from .abc import notes_by_voice, notes_in_voice, read_text
 from .catalog import Piece, scan
 from .lilypond import clean_abc_for_conversion, measure_duration_issues
 from .render import render_piece
@@ -86,7 +86,10 @@ def _build_one(
     try:
         source_text = read_text(source_path)
         notes = notes_in_voice(source_text)
-        shift, rationale = choose_shift(piece.original_key, notes, target_key=target_key)
+        voices = notes_by_voice(source_text)
+        shift, rationale = choose_shift(
+            piece.original_key, notes, target_key=target_key, voices=voices
+        )
 
         raw_transposed = work_dir / f"{stem}-transposed.abc"
         transpose_abc(source_path, raw_transposed, shift)

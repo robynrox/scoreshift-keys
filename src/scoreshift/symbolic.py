@@ -17,7 +17,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from .abc import notes_in_voice, read_text
+from .abc import notes_by_voice, notes_in_voice, read_text
 from .catalog import Piece, scan
 from .keys import CIRCLE_OF_FIFTHS
 from .lilypond import (
@@ -102,6 +102,7 @@ def _symbolic_one(
         source_path = source_dir / piece.filename
         source_text = read_text(source_path)
         notes = notes_in_voice(source_text)
+        voices = notes_by_voice(source_text)
 
         conversion_text = clean_abc_for_conversion(source_text)
         # ABC tooling is Latin-1 oriented; keep music and directives, replace
@@ -130,7 +131,7 @@ def _symbolic_one(
         shifts = {}
         for key in CIRCLE_OF_FIFTHS:
             shift, _rationale = choose_shift(
-                piece.original_key, notes, target_key=key
+                piece.original_key, notes, target_key=key, voices=voices
             )
             shifts[key] = shift
 

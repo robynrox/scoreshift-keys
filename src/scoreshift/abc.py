@@ -35,6 +35,16 @@ def normalise_key(key: str) -> str:
     return key
 
 
+def voice_names(text: str) -> list[str]:
+    """Return declared voice names in source order."""
+    names: list[str] = []
+    for match in re.finditer(r"^V:\s*(\S+)", text, re.M):
+        name = match.group(1)
+        if name not in names:
+            names.append(name)
+    return names
+
+
 def music_lines_for_voice(text: str, voice: str) -> list[str]:
     pattern = re.compile(r"^\[V:\s*" + re.escape(voice) + r"\]")
     return [line for line in text.splitlines() if pattern.match(line)]
@@ -159,6 +169,16 @@ def notes_in_voice(text: str, voice: str | None = None) -> list[int]:
                 offset = accidental.count("^") - accidental.count("_")
             notes.append(12 * (octave + 1) + _PITCH[letter.upper()] + offset)
     return notes
+
+
+def notes_by_voice(text: str) -> dict[str, list[int]]:
+    """Return note lists for every declared voice, in source order."""
+    result: dict[str, list[int]] = {}
+    for voice in voice_names(text):
+        notes = notes_in_voice(text, voice)
+        if notes:
+            result[voice] = notes
+    return result
 
 
 def range_summary(text: str, voice: str | None = None) -> dict[str, int | None]:

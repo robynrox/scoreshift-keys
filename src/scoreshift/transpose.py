@@ -29,6 +29,16 @@ SOPRANO_LOW = 60  # C4
 SOPRANO_HIGH = 84  # C6
 SOPRANO_TARGET_MEDIAN = 72  # C5
 
+# Comfortable written ranges, highest voice first.  These keep the inner voices
+# on the keyboard staves rather than choosing an octave that only suits the
+# soprano line.
+VOICE_RANGES = (
+    (60, 79),  # soprano: C4-G5
+    (55, 72),  # alto: G3-C5
+    (48, 64),  # tenor: C3-E4
+    (40, 60),  # bass: E2-C4
+)
+
 
 def key_pitch_class(key: str) -> int:
     if key not in KEY_TO_PC:
@@ -47,11 +57,21 @@ def _cost(shift: int, notes: list[int]) -> float:
     )
 
 
+def _voice_cost(shift: int, voices: dict[str, list[int]]) -> float:
+    ordered = sorted(voices.values(), key=statistics.median, reverse=True)
+    penalty = 0.0
+    for notes, (low, high) in zip(ordered, VOICE_RANGES):
+        shifted = [note + shift for note in notes]
+        penalty += max(0, low - min(shifted)) + max(0, max(shifted) - high)
+    return penalty * 2.0 + abs(shift) * 0.02
+
+
 def choose_shift(
     original_key: str,
     notes: list[int] | None = None,
     *,
     target_key: str = "C",
+    voices: dict[str, list[int]] | None = None,
 ) -> tuple[int, str]:
     """Choose a semitone shift to the target key.
 
@@ -64,6 +84,17 @@ def choose_shift(
     base = (target - tonic) % 12
     candidates = sorted({base, base - 12, base + 12})
 
+    usable_voices = {
+        voice: values for voice, values in (voices or {}).items() if values
+    }
+    if usable_voices:
+        scored = [(_voice_cost(shift, usable_voices), shift) for shift in candidates]
+        scored.sort(key=lambda item: (item[0], abs(item[1]), item[1] > 0))
+        best_cost, best_shift = scored[0]
+        return best_shift, (
+            f"{original_key}->{target_key}: base shift {base:+d}; "
+            f"chose {best_shift:+d} by SATB-range cost {best_cost:.2f}"
+        )
     if notes:
         scored = [(_cost(shift, notes), shift) for shift in candidates]
         scored.sort(key=lambda item: (item[0], abs(item[1]), item[1] > 0))

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from . import buildinfo, config
-from .abc import notes_in_voice, range_summary, read_text, strip_for_score
+from .abc import notes_by_voice, notes_in_voice, range_summary, read_text, strip_for_score
 from .catalog import Piece, scan
 from .lilypond import clean_abc_for_conversion
 from .render import pdf_to_png, render_piece
@@ -61,9 +61,12 @@ def run_spike(
     original_text = read_text(source_path)
     original_range = range_summary(original_text)
     original_notes = notes_in_voice(original_text)
+    original_voices = notes_by_voice(original_text)
 
     if override_shift is None:
-        shift, rationale = choose_shift(piece.original_key, original_notes, target_key=target_key)
+        shift, rationale = choose_shift(
+            piece.original_key, original_notes, target_key=target_key, voices=original_voices
+        )
     else:
         shift, rationale = override_shift, f"override: {override_shift:+d} semitones"
 

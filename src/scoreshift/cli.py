@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from . import __version__, config
-from .abc import notes_in_voice, read_text
+from .abc import notes_by_voice, notes_in_voice, read_text
 from .catalog import scan, summary
 from .keys import KEY_SLUGS, key_slug
 from .lilypond import clean_abc_for_conversion
@@ -156,7 +156,10 @@ def _render(args: argparse.Namespace) -> int:
     source_path = args.source / piece.filename
     source_text = read_text(source_path)
     notes = notes_in_voice(source_text)
-    shift, rationale = choose_shift(piece.original_key, notes, target_key=args.key)
+    voices = notes_by_voice(source_text)
+    shift, rationale = choose_shift(
+        piece.original_key, notes, target_key=args.key, voices=voices
+    )
     raw_transposed = work_dir / f"{stem}-transposed.abc"
     transpose_abc(source_path, raw_transposed, shift, expected_key=args.key)
     render_abc = work_dir / f"{stem}-render.abc"

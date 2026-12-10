@@ -21,6 +21,19 @@ class ShiftTests(unittest.TestCase):
         shift, _ = choose_shift("Eb")
         self.assertEqual(shift % 12, 9 % 12)
 
+    def test_eb_to_c_uses_satb_ranges(self) -> None:
+        # 038: Eb -> C.  Raising by +9 suits the soprano median but pushes the
+        # tenor and bass well above the staves; -3 keeps all four voices in
+        # comfortable written ranges.
+        voices = {
+            "S": list(range(64, 73)),
+            "A": list(range(59, 65)),
+            "T": list(range(52, 61)),
+            "B": list(range(43, 54)),
+        }
+        shift, _ = choose_shift("Eb", target_key="C", voices=voices)
+        self.assertEqual(shift, -3)
+
 
 @unittest.skipUnless(shutil.which("abc2abc"), "abc2abc not installed")
 @unittest.skipUnless(SOURCE.is_dir(), f"source directory not available: {SOURCE}")

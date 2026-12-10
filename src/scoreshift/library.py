@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import buildinfo
-from .abc import notes_in_voice, read_text
+from .abc import notes_by_voice, notes_in_voice, read_text
 from .catalog import Piece, scan
 from .keys import CIRCLE_OF_FIFTHS, KEY_SLUGS, key_slug
 from .lilypond import clean_abc_for_conversion, measure_duration_issues
@@ -178,7 +178,10 @@ def _render_one(
         source_path = source_dir / piece.filename
         source_text = read_text(source_path)
         notes = notes_in_voice(source_text)
-        shift, rationale = choose_shift(piece.original_key, notes, target_key=key)
+        voices = notes_by_voice(source_text)
+        shift, rationale = choose_shift(
+            piece.original_key, notes, target_key=key, voices=voices
+        )
 
         raw_transposed = work_dir / f"{stem}-transposed.abc"
         transpose_abc(source_path, raw_transposed, shift, expected_key=key)
