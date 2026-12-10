@@ -27,6 +27,18 @@ Then open:
 The app is responsive; the same page works on desktop, iPad and phone. It uses
 no iPad-specific APIs.
 
+## Offline symbolic PWA
+
+```bash
+make pwa
+docker compose up -d pwa
+```
+
+The experimental PWA is served on port 8001 and can also be exported under
+`site/pwa/`. It uses a service worker, so installation and offline caching
+require HTTPS or `localhost`; a plain LAN IP over HTTP will serve the app but
+will not register the worker. The PDF app remains on port 8000.
+
 ## Static site
 
 ```bash

@@ -40,3 +40,14 @@ services:
     volumes:
       - ./build:/work/build
     restart: "no"
+
+  pwa:
+    image: scoreshift:dev
+    init: true
+    working_dir: /work/build/pwa
+    command: ["python3", "-m", "http.server", "8001", "--bind", "0.0.0.0"]
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./build:/work/build
+    restart: "no"

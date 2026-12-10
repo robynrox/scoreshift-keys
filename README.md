@@ -151,6 +151,34 @@ The layout works on desktop, iPad and phone; it has no iPad-specific APIs. The
 app is plain static HTML/CSS/JavaScript and can be published to any static host.
 See `docs/hosting.md` for local-network, static-site and GitHub Pages options.
 
+### Offline symbolic PWA (experimental)
+
+```bash
+make pwa
+docker compose up -d pwa
+```
+
+Open `http://localhost:8001/`. This is a separate app from the PDF practice app
+on port 8000. It uses the **Verovio 6.0.0** client renderer and the compact
+original-key symbolic corpus:
+
+- `make symbolic` creates one original-key MusicXML and MIDI per piece, plus
+  signed shifts to the twelve major keys.
+- `make pwa` packages the app, Verovio, and the corpus.
+- The **Download for offline** button stores the corpus in Cache Storage; after
+  that the app renders and transposes without a network.
+- The corpus is about **17 MB raw**, plus ~6 MB for Verovio, versus ~138 MB for
+  the twelve-key PDF library.
+
+Service workers require a secure context: use `localhost` or HTTPS. On an iPad
+over a plain LAN `http://` address the PDF app works, but PWA installation and
+offline caching do not. The PDF app remains the default and the print/fallback
+path while the client layout quality is reviewed.
+
+The PWA currently uses Verovio **6.0.0** because 6.1+ fails to initialise in
+Firefox/Zen with a WASM validation error. The first layout pass compresses some
+two-page pieces onto one page; that is the next quality item to review.
+
 ## Layout
 
 ```

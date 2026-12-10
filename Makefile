@@ -2,7 +2,7 @@ SHELL := /bin/bash
 COMPOSE := docker compose
 IMAGE := scoreshift:dev
 
-.PHONY: image spike pilot library app single enrich symbolic site catalog test shell verify clean help
+.PHONY: image spike pilot library app single enrich symbolic pwa site catalog test shell verify clean help
 
 ID ?= 031
 KEY ?= C
@@ -49,6 +49,15 @@ symbolic: image
 	 GIT_COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo unknown) \
 	 $(COMPOSE) run --rm scoreshift python3 -m scoreshift symbolic --jobs $(JOBS)
 
+pwa: image symbolic
+	rm -rf build/pwa
+	mkdir -p build/pwa
+	cp -R web/pwa/. build/pwa/
+	rm -rf build/pwa/corpus
+	cp -R build/symbolic build/pwa/corpus
+	cp LICENSE LICENSE-CC0 LICENSE-CC-BY-SA build/pwa/
+	@echo "PWA written to build/pwa/"
+
 site:
 	@test -f build/library/manifest.json || (echo "Run make library first"; exit 1)
 	rm -rf site
@@ -58,6 +67,7 @@ site:
 	@if [ -d web/vendor ]; then cp -R web/vendor site/; fi
 	@if [ -d web/licenses ]; then cp -R web/licenses site/; fi
 	cp -R build/library/keys site/
+	@if [ -d build/pwa ]; then cp -R build/pwa site/pwa; fi
 	cp build/library/README.md build/library/known-issues.json site/
 	touch site/.nojekyll
 	@echo "Static site written to site/"
@@ -90,6 +100,7 @@ help:
 	@echo "make single   Render one piece: make single ID=031 KEY=G"
 	@echo "make enrich   Add difficulty scores to an existing library"
 	@echo "make symbolic Build the original-key MusicXML/MIDI PWA corpus"
+	@echo "make pwa      Build the offline symbolic PWA"
 	@echo "make site     Copy the static app + scores to site/"
 	@echo "make catalog  Write build/catalog.json and build/catalog.csv"
 	@echo "make test     Run the unit tests inside the container"

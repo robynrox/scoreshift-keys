@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScoreShift Keys</title>
+<meta name="theme-color" content="#8b2f2f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="selection-view" class="view selection-view">
+    <header class="selection-header">
+      <h1>ScoreShift Keys</h1>
+      <p>Keyboard sight-reading in every key. Look as long as you like, then play it once.</p>
+    </header>
+
+    <div class="selection-content">
+      <div class="circle-panel">
+        <h2>Choose a key</h2>
+        <div id="circle" class="circle" role="group" aria-label="Circle of fifths"></div>
+        <p id="key-caption" class="key-caption">C major</p>
+      </div>
+      <div class="start-panel">
+        <div class="corpus-card">
+          <h2 id="corpus-title">Loading corpus…</h2>
+          <p id="corpus-description"></p>
+          <p id="corpus-meta"></p>
+          <div class="corpus-actions">
+            <button id="corpus-download" class="primary" type="button" disabled>Download for offline</button>
+            <button id="corpus-remove" type="button" hidden>Remove download</button>
+          </div>
+          <p id="corpus-status" class="status" role="status"></p>
+        </div>
+
+        <label class="difficulty-control">Rhythm
+          <select id="difficulty-filter">
+            <option value="all">Any</option>
+          </select>
+        </label>
+        <button id="start" class="primary large" type="button" disabled>Start</button>
+        <p id="selection-status" class="status" role="status"></p>
+      </div>
+    </div>
+
+    <footer class="selection-footer">
+      Music: <a href="https://openhymnal.org/">Open Hymnal Project</a> (public domain) ·
+      <a href="credits.html">Credits &amp; licences</a>
+    </footer>
+  </section>
+
+  <section id="practice-view" class="view practice-view" hidden>
+    <div class="practice-toolbar">
+      <button id="menu" class="tool" type="button">Menu</button>
+      <span id="practice-meta" class="practice-meta"></span>
+      <div class="practice-actions">
+        <button id="info" class="tool" type="button">Info</button>
+        <button id="next" class="tool next-tool" type="button">Next</button>
+      </div>
+    </div>
+    <div class="practice-score">
+      <div id="score-pages" class="score-pages"></div>
+      <p id="score-loading" class="empty" hidden>Rendering score…</p>
+      <div id="practice-empty" class="empty" hidden></div>
+      <p id="toast" class="toast" hidden></p>
+    </div>
+  </section>
+
+  <div id="info-overlay" class="overlay" hidden>
+    <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <button id="info-close" class="close" type="button" aria-label="Close">×</button>
+      <h2 id="info-title"></h2>
+      <p id="info-details" class="info-details"></p>
+      <p class="info-hint">Tempo marking is a suggestion. No timer, no checker.</p>
+      <div class="info-actions">
+        <button id="info-play" class="primary link-primary" type="button">Listen</button>
+      </div>
+      <p id="info-audio-status" class="info-hint" hidden></p>
+    </div>
+  </div>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
