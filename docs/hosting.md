@@ -78,8 +78,8 @@ what makes this small enough to host for free.
 
 The repository includes `.github/workflows/pwa-pages.yml`, which builds the
 symbolic PWA with `make pwa` and deploys `build/pwa/` to GitHub Pages on pushes
-to `main` (and on manual dispatch). In the repository settings, set **Pages →
-Build and deployment → Source** to **GitHub Actions** once. The app is then
+to `main` (and on manual dispatch). The repository is configured with **Pages → Build and deployment → Source →
+GitHub Actions**. The app is then
 served over HTTPS at:
 
 - `https://<owner>.github.io/scoreshift-keys/`
